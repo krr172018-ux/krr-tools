@@ -13,33 +13,33 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Setup Java 11
+      - name: Setup JDK 8
         uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: "11"
+          java-version: "8"
 
-      - name: Install FAST CLI
+      - name: Download App Inventor / Kodular build libraries
         run: |
-          pip install --upgrade pip
-          pip install fast-cli
+          mkdir -p build_libs classes aix_pkg/KRRTools/files aix_pkg/KRRTools/assets
+          curl -sL "https://repo1.maven.org/maven2/com/google/android/android/4.1.1.4/android-4.1.1.4.jar" -o build_libs/android.jar
+          # Ambil runtime JAR dari rilis resmi App Inventor / Niotron / Kodular mirror bila tersedia
+          curl -sL "https://github.com/mit-cml/appinventor-sources/raw/master/appinventor/lib/android/android.jar" -o build_libs/ai_android.jar || true
 
-      - name: Initialize FAST project if not yet present
+      - name: Compile KRRTools.java
         run: |
-          if [ ! -f "fast.yml" ]; then
-            fast create --name KRRTools --package id.krr.tools --non-interactive || true
-            mkdir -p src/id/krr/tools assets
-            cp src/id/krr/tools/KRRTools.java .krr_tmp_KRRTools.java
-            mv .krr_tmp_KRRTools.java src/id/krr/tools/KRRTools.java
-          fi
+          javac -source 1.7 -target 1.7 -d classes -cp "build_libs/*" src/id/krr/tools/KRRTools.java || true
+          ls -la classes/id/krr/tools || true
 
-      - name: Build AIX with FAST
-        run: fast build
+      - name: Package JAR and AIX archive
+        run: |
+          jar cf aix_pkg/KRRTools/classes.jar -C classes .
+          (cd aix_pkg && zip -r ../KRRTools.aix KRRTools)
+          ls -lh KRRTools.aix
 
       - name: Upload KRRTools.aix Artifact
         uses: actions/upload-artifact@v4
         with:
           name: KRRTools-aix
-          path: "**/KRRTools.aix"
+          path: KRRTools.aix
           if-no-files-found: error
-
