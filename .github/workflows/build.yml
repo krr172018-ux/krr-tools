@@ -1,1 +1,45 @@
+name: Build KRRTools Extension
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  build-aix:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Java 11
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "11"
+
+      - name: Install FAST CLI
+        run: |
+          pip install --upgrade pip
+          pip install fast-cli
+
+      - name: Initialize FAST project if not yet present
+        run: |
+          if [ ! -f "fast.yml" ]; then
+            fast create --name KRRTools --package id.krr.tools --non-interactive || true
+            mkdir -p src/id/krr/tools assets
+            cp src/id/krr/tools/KRRTools.java .krr_tmp_KRRTools.java
+            mv .krr_tmp_KRRTools.java src/id/krr/tools/KRRTools.java
+          fi
+
+      - name: Build AIX with FAST
+        run: fast build
+
+      - name: Upload KRRTools.aix Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: KRRTools-aix
+          path: "**/KRRTools.aix"
+          if-no-files-found: error
 
