@@ -1,0 +1,136 @@
+[
+  {
+    "categoryString": "EXTENSION",
+    "dateBuilt": "2026-12-15",
+    "description": "Extension utilitas KRR: Clipboard, Animasi Komponen, Custom Dialog, dan Fullscreen.",
+    "helpUrl": "",
+    "iconName": "icon.png",
+    "licenseName": "",
+    "name": "KRRTools",
+    "nonVisible": "true",
+    "showOnScreen": "false",
+    "type": "id.krr.tools.KRRTools",
+    "version": "1",
+    "versionName": "1.0.0",
+    "androidMinSdk": "21",
+    "methods": [
+      {
+        "name": "CopyText",
+        "description": "Menyalin teks ke clipboard perangkat.",
+        "params": [
+          {"name": "text", "type": "text"},
+          {"name": "label", "type": "text"}
+        ]
+      },
+      {
+        "name": "PasteText",
+        "description": "Mengambil teks terbaru dari clipboard perangkat.",
+        "params": []
+      },
+      {
+        "name": "PulseView",
+        "description": "Menjalankan animasi pulse singkat pada komponen.",
+        "params": [
+          {"name": "component", "type": "component"},
+          {"name": "animId", "type": "text"},
+          {"name": "durationMs", "type": "number"}
+        ]
+      },
+      {
+        "name": "BounceView",
+        "description": "Menjalankan animasi bounce pada komponen.",
+        "params": [
+          {"name": "component", "type": "component"},
+          {"name": "animId", "type": "text"},
+          {"name": "durationMs", "type": "number"}
+        ]
+      },
+      {
+        "name": "FadeView",
+        "description": "Menjalankan animasi fade pada komponen.",
+        "params": [
+          {"name": "component", "type": "component"},
+          {"name": "animId", "type": "text"},
+          {"name": "targetAlpha", "type": "number"},
+          {"name": "durationMs", "type": "number"}
+        ]
+      },
+      {
+        "name": "ShowDialog",
+        "description": "Menampilkan komponen Arrangement atau CardView sebagai custom dialog.",
+        "params": [
+          {"name": "containerComponent", "type": "component"},
+          {"name": "dialogId", "type": "text"},
+          {"name": "backgroundColor", "type": "number"},
+          {"name": "cornerRadiusPx", "type": "number"},
+          {"name": "cancelable", "type": "boolean"}
+        ]
+      },
+      {
+        "name": "DismissDialog",
+        "description": "Menutup custom dialog yang sedang terbuka.",
+        "params": []
+      },
+      {
+        "name": "HideStatusBar",
+        "description": "Menyembunyikan status bar atas.",
+        "params": []
+      },
+      {
+        "name": "HideNavigationBar",
+        "description": "Menyembunyikan navigation bar bawah.",
+        "params": []
+      },
+      {
+        "name": "EnterFullscreen",
+        "description": "Mengaktifkan mode layar penuh.",
+        "params": []
+      },
+      {
+        "name": "ExitFullscreen",
+        "description": "Mengembalikan tampilan layar ke mode normal.",
+        "params": []
+      }
+    ],
+    "events": [
+      {
+        "name": "AfterCopy",
+        "description": "Dipicu setelah operasi salin teks selesai.",
+        "params": [
+          {"name": "text", "type": "text"},
+          {"name": "success", "type": "boolean"}
+        ]
+      },
+      {
+        "name": "AfterPaste",
+        "description": "Dipicu setelah operasi tempel teks selesai.",
+        "params": [
+          {"name": "text", "type": "text"},
+          {"name": "success", "type": "boolean"}
+        ]
+      },
+      {
+        "name": "AnimationFinished",
+        "description": "Dipicu ketika animasi komponen selesai.",
+        "params": [
+          {"name": "animId", "type": "text"}
+        ]
+      },
+      {
+        "name": "DialogOpened",
+        "description": "Dipicu saat custom dialog tampil di layar.",
+        "params": [
+          {"name": "dialogId", "type": "text"}
+        ]
+      },
+      {
+        "name": "DialogDismissed",
+        "description": "Dipicu saat custom dialog ditutup.",
+        "params": [
+          {"name": "dialogId", "type": "text"}
+        ]
+      }
+    ],
+    "properties": []
+  }
+]
