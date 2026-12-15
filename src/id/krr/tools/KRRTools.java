@@ -1,178 +1,250 @@
-name: Build KRRTools Extension
+package id.krr.tools;
 
-on:
-  push:
-    branches: [ main ]
-  workflow_dispatch:
+import android.app.Activity;
+import android.app.Dialog;
+import android.content.ClipData;
+import android.content.ClipboardManager;
+import android.content.Context;
+import android.graphics.Color;
+import android.graphics.drawable.GradientDrawable;
+import android.os.Build;
+import android.view.View;
+import android.view.ViewGroup;
+import android.view.Window;
+import android.view.WindowManager;
+import android.view.animation.AccelerateDecelerateInterpolator;
+import android.view.animation.OvershootInterpolator;
 
-jobs:
-  build-aix:
-    runs-on: ubuntu-latest
+public class KRRTools {
 
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
+  private final Context context;
+  private final Activity activity;
+  private Dialog activeDialog;
 
-      - name: Setup JDK 8
-        uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: "8"
-
-      - name: Build valid KRRTools.aix
-        run: |
-          rm -rf build_libs classes aix_pkg KRRTools.aix
-          mkdir -p build_libs classes aix_pkg/id.krr.tools/files aix_pkg/id.krr.tools/assets
-
-          curl -sL "https://repo1.maven.org/maven2/com/google/android/android/4.1.1.4/android-4.1.1.4.jar" -o build_libs/android.jar
-
-          cat << 'EOF' > aix_pkg/id.krr.tools/components.json
-[
-  {
-    "categoryString": "EXTENSION",
-    "dateBuilt": "2026-12-15",
-    "description": "Extension utilitas KRR: Clipboard, Animasi Komponen, Custom Dialog, dan Fullscreen.",
-    "helpUrl": "",
-    "iconName": "icon.png",
-    "licenseName": "",
-    "name": "KRRTools",
-    "nonVisible": "true",
-    "showOnScreen": "false",
-    "type": "id.krr.tools.KRRTools",
-    "version": "1",
-    "versionName": "1.0.0",
-    "androidMinSdk": "21",
-    "methods": [
-      {
-        "name": "CopyText",
-        "description": "Menyalin teks ke clipboard perangkat.",
-        "params": [
-          {"name": "text", "type": "text"},
-          {"name": "label", "type": "text"}
-        ]
-      },
-      {
-        "name": "PasteText",
-        "description": "Mengambil teks terbaru dari clipboard perangkat.",
-        "params": []
-      },
-      {
-        "name": "PulseView",
-        "description": "Menjalankan animasi pulse singkat pada komponen (default 180 ms).",
-        "params": [
-          {"name": "component", "type": "component"},
-          {"name": "animId", "type": "text"},
-          {"name": "durationMs", "type": "number"}
-        ]
-      },
-      {
-        "name": "BounceView",
-        "description": "Menjalankan animasi bounce pada komponen.",
-        "params": [
-          {"name": "component", "type": "component"},
-          {"name": "animId", "type": "text"},
-          {"name": "durationMs", "type": "number"}
-        ]
-      },
-      {
-        "name": "FadeView",
-        "description": "Menjalankan animasi fade pada komponen ke opacity target (0.0 sampai 1.0).",
-        "params": [
-          {"name": "component", "type": "component"},
-          {"name": "animId", "type": "text"},
-          {"name": "targetAlpha", "type": "number"},
-          {"name": "durationMs", "type": "number"}
-        ]
-      },
-      {
-        "name": "ShowDialog",
-        "description": "Menampilkan komponen Arrangement/CardView sebagai pop-up dialog dengan sudut melengkung.",
-        "params": [
-          {"name": "containerComponent", "type": "component"},
-          {"name": "dialogId", "type": "text"},
-          {"name": "backgroundColor", "type": "number"},
-          {"name": "cornerRadiusPx", "type": "number"},
-          {"name": "cancelable", "type": "boolean"}
-        ]
-      },
-      {
-        "name": "DismissDialog",
-        "description": "Menutup custom dialog yang sedang terbuka.",
-        "params": []
-      },
-      {
-        "name": "HideStatusBar",
-        "description": "Menyembunyikan status bar atas.",
-        "params": []
-      },
-      {
-        "name": "HideNavigationBar",
-        "description": "Menyembunyikan navigation bar bawah.",
-        "params": []
-      },
-      {
-        "name": "EnterFullscreen",
-        "description": "Mengaktifkan mode layar penuh (status bar & navigation bar tersembunyi).",
-        "params": []
-      },
-      {
-        "name": "ExitFullscreen",
-        "description": "Mengembalikan tampilan layar ke mode normal.",
-        "params": []
-      }
-    ],
-    "events": [
-      {
-        "name": "AfterCopy",
-        "description": "Dipicu setelah operasi salin teks ke clipboard selesai.",
-        "params": [
-          {"name": "text", "type": "text"},
-          {"name": "success", "type": "boolean"}
-        ]
-      },
-      {
-        "name": "AfterPaste",
-        "description": "Dipicu setelah operasi tempel teks dari clipboard selesai.",
-        "params": [
-          {"name": "text", "type": "text"},
-          {"name": "success", "type": "boolean"}
-        ]
-      },
-      {
-        "name": "AnimationFinished",
-        "description": "Dipicu ketika animasi komponen selesai.",
-        "params": [
-          {"name": "animId", "type": "text"}
-        ]
-      },
-      {
-        "name": "DialogOpened",
-        "description": "Dipicu saat custom dialog tampil di layar.",
-        "params": [
-          {"name": "dialogId", "type": "text"}
-        ]
-      },
-      {
-        "name": "DialogDismissed",
-        "description": "Dipicu saat custom dialog ditutup.",
-        "params": [
-          {"name": "dialogId", "type": "text"}
-        ]
-      }
-    ],
-    "properties": []
+  public KRRTools(Context context, Activity activity) {
+    this.context = context;
+    this.activity = activity;
   }
-]
-EOF
 
-          javac -source 1.7 -target 1.7 -d classes -cp "build_libs/*" src/id/krr/tools/KRRTools.java || true
-          jar cf aix_pkg/id.krr.tools/files/classes.jar -C classes .
-          (cd aix_pkg && zip -r ../KRRTools.aix id.krr.tools)
-          unzip -l KRRTools.aix
+  public void CopyText(String text, String label) {
+    try {
+      ClipboardManager clipboard = (ClipboardManager) context.getSystemService(Context.CLIPBOARD_SERVICE);
+      if (clipboard != null) {
+        ClipData clip = ClipData.newPlainText(label == null || label.isEmpty() ? "KRR" : label, text == null ? "" : text);
+        clipboard.setPrimaryClip(clip);
+        AfterCopy(text == null ? "" : text, true);
+        return;
+      }
+    } catch (Exception e) {
+      // fall through
+    }
+    AfterCopy(text == null ? "" : text, false);
+  }
 
-      - name: Upload KRRTools.aix Artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: KRRTools-aix
-          path: KRRTools.aix
-          if-no-files-found: error
+  public String PasteText() {
+    try {
+      ClipboardManager clipboard = (ClipboardManager) context.getSystemService(Context.CLIPBOARD_SERVICE);
+      if (clipboard != null && clipboard.hasPrimaryClip() && clipboard.getPrimaryClip() != null) {
+        ClipData.Item item = clipboard.getPrimaryClip().getItemAt(0);
+        if (item != null && item.getText() != null) {
+          String result = item.getText().toString();
+          AfterPaste(result, true);
+          return result;
+        }
+      }
+    } catch (Exception e) {
+      // fall through
+    }
+    AfterPaste("", false);
+    return "";
+  }
+
+  public void PulseView(final View component, final String animId, int durationMs) {
+    if (component == null) {
+      AnimationFinished(animId);
+      return;
+    }
+    long dur = durationMs <= 0 ? 180L : (long) durationMs;
+    component.animate()
+        .scaleX(0.95f)
+        .scaleY(0.95f)
+        .setDuration(dur / 2)
+        .setInterpolator(new AccelerateDecelerateInterpolator())
+        .withEndAction(new Runnable() {
+          @Override
+          public void run() {
+            component.animate()
+                .scaleX(1.0f)
+                .scaleY(1.0f)
+                .setDuration(dur / 2)
+                .setInterpolator(new AccelerateDecelerateInterpolator())
+                .withEndAction(new Runnable() {
+                  @Override
+                  public void run() {
+                    AnimationFinished(animId);
+                  }
+                })
+                .start();
+          }
+        })
+        .start();
+  }
+
+  public void BounceView(final View component, final String animId, int durationMs) {
+    if (component == null) {
+      AnimationFinished(animId);
+      return;
+    }
+    long dur = durationMs <= 0 ? 350L : (long) durationMs;
+    component.setTranslationY(-24f);
+    component.animate()
+        .translationY(0f)
+        .setDuration(dur)
+        .setInterpolator(new OvershootInterpolator())
+        .withEndAction(new Runnable() {
+          @Override
+          public void run() {
+            AnimationFinished(animId);
+          }
+        })
+        .start();
+  }
+
+  public void FadeView(final View component, final String animId, double targetAlpha, int durationMs) {
+    if (component == null) {
+      AnimationFinished(animId);
+      return;
+    }
+    long dur = durationMs <= 0 ? 250L : (long) durationMs;
+    float alpha = (float) Math.max(0.0, Math.min(1.0, targetAlpha));
+    component.animate()
+        .alpha(alpha)
+        .setDuration(dur)
+        .setInterpolator(new AccelerateDecelerateInterpolator())
+        .withEndAction(new Runnable() {
+          @Override
+          public void run() {
+            AnimationFinished(animId);
+          }
+        })
+        .start();
+  }
+
+  public void ShowDialog(View containerComponent, final String dialogId, int backgroundColor, float cornerRadiusPx, boolean cancelable) {
+    if (activity == null || containerComponent == null) {
+      return;
+    }
+    DismissDialog();
+    ViewGroup parent = (ViewGroup) containerComponent.getParent();
+    if (parent != null) {
+      parent.removeView(containerComponent);
+    }
+    GradientDrawable bg = new GradientDrawable();
+    bg.setColor(backgroundColor == 0 ? Color.WHITE : backgroundColor);
+    bg.setCornerRadius(Math.max(0f, cornerRadiusPx));
+    containerComponent.setBackground(bg);
+
+    Dialog dialog = new Dialog(activity);
+    dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
+    dialog.setContentView(containerComponent);
+    dialog.setCancelable(cancelable);
+    if (dialog.getWindow() != null) {
+      dialog.getWindow().setBackgroundDrawableResource(android.R.color.transparent);
+      dialog.getWindow().setLayout(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+    }
+    activeDialog = dialog;
+    dialog.show();
+    DialogOpened(dialogId);
+  }
+
+  public void DismissDialog() {
+    if (activeDialog != null) {
+      if (activeDialog.isShowing()) {
+        activeDialog.dismiss();
+      }
+      activeDialog = null;
+      DialogDismissed("");
+    }
+  }
+
+  public void HideStatusBar() {
+    if (activity == null) {
+      return;
+    }
+    activity.runOnUiThread(new Runnable() {
+      @Override
+      public void run() {
+        Window w = activity.getWindow();
+        if (w != null) {
+          w.addFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN);
+        }
+      }
+    });
+  }
+
+  public void HideNavigationBar() {
+    if (activity == null || Build.VERSION.SDK_INT < Build.VERSION_CODES.KITKAT) {
+      return;
+    }
+    activity.runOnUiThread(new Runnable() {
+      @Override
+      public void run() {
+        View decor = activity.getWindow().getDecorView();
+        int flags = View.SYSTEM_UI_FLAG_HIDE_NAVIGATION
+            | View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY;
+        decor.setSystemUiVisibility(flags);
+      }
+    });
+  }
+
+  public void EnterFullscreen() {
+    if (activity == null) {
+      return;
+    }
+    activity.runOnUiThread(new Runnable() {
+      @Override
+      public void run() {
+        Window w = activity.getWindow();
+        if (w == null) {
+          return;
+        }
+        w.addFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN);
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.KITKAT) {
+          w.getDecorView().setSystemUiVisibility(
+              View.SYSTEM_UI_FLAG_HIDE_NAVIGATION
+                  | View.SYSTEM_UI_FLAG_FULLSCREEN
+                  | View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY);
+        }
+      }
+    });
+  }
+
+  public void ExitFullscreen() {
+    if (activity == null) {
+      return;
+    }
+    activity.runOnUiThread(new Runnable() {
+      @Override
+      public void run() {
+        Window w = activity.getWindow();
+        if (w == null) {
+          return;
+        }
+        w.clearFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN);
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.KITKAT) {
+          w.getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_VISIBLE);
+        }
+      }
+    });
+  }
+
+  public void AfterCopy(String text, boolean success) {}
+
+  public void AfterPaste(String text, boolean success) {}
+
+  public void AnimationFinished(String animId) {}
+
+  public void DialogOpened(String dialogId) {}
+
+  public void DialogDismissed(String dialogId) {}
+}
